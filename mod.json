@@ -1,0 +1,63 @@
+{
+	"geode": "5.9.0",
+	"gd": {
+		"win": "*"
+	},
+	"version": "v1.0.0",
+	"id": "mimi-beepboop.autodeco-ia",
+	"name": "Deco IA",
+	"developer": "Mimi-beepboop",
+	"description": "Decora a estrutura selecionada no editor usando uma imagem gerada pela Gemini.",
+	"settings": {
+		"gemini-api-key": {
+			"type": "string",
+			"name": "Chave da API da Gemini",
+			"description": "Cole aqui a chave (comeca com AIza). Ela fica salva so no seu PC.",
+			"default": ""
+		},
+		"gemini-model": {
+			"type": "string",
+			"name": "Modelo de imagem",
+			"description": "Nome do modelo da Gemini que gera a imagem. Se der erro 404, troque por outro (ex.: gemini-nano-banana-2.1 ou gemini-3-pro-image).",
+			"default": "gemini-3.1-flash-image"
+		},
+		"object-id": {
+			"type": "int",
+			"name": "ID do objeto usado como pixel",
+			"description": "ID do bloco quadrado que vira cada retangulo da decoracao. O padrao 1 e o bloco basico.",
+			"default": 1,
+			"min": 1,
+			"max": 5000
+		},
+		"object-size": {
+			"type": "float",
+			"name": "Tamanho do objeto (unidades)",
+			"description": "Largura do objeto quadrado com escala 1. O bloco basico tem 30 unidades.",
+			"default": 30.0,
+			"min": 1.0,
+			"max": 300.0
+		},
+		"editor-layer": {
+			"type": "int",
+			"name": "Camada do editor",
+			"description": "Tudo que o mod cria vai nessa camada do editor (minimo 50).",
+			"default": 50,
+			"min": 50,
+			"max": 999
+		},
+		"first-channel": {
+			"type": "int",
+			"name": "Primeiro canal de cor",
+			"description": "Primeiro canal de cor usado pelos triggers. Cada aplicacao usa um bloco de canais seguidos.",
+			"default": 900,
+			"min": 1,
+			"max": 960
+		},
+		"sprite-capture": {
+			"type": "bool",
+			"name": "Capturar o formato real dos objetos",
+			"description": "Ligado: a IA recebe o desenho real (rampas, espinhos, serras). Desligado: recebe caixas retangulares.",
+			"default": true
+		}
+	}
+}
