@@ -1,0 +1,58 @@
+name: Compilar o mod
+
+# Roda sozinho a cada envio de arquivos para o repositorio,
+# e tambem pode ser iniciado a mao na aba "Actions" (botao "Run workflow").
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "**"
+
+jobs:
+  build:
+    name: Windows 64 bits
+    runs-on: windows-latest
+
+    steps:
+      - name: Baixar os arquivos do repositorio
+        uses: actions/checkout@v4
+
+      # O mod.json precisa citar a MESMA versao do Geode usada na compilacao.
+      # Este passo descobre a versao mais nova do Geode e escreve ela no mod.json.
+      - name: Ajustar a versao do Geode no mod.json
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ver = $null
+          try {
+            $headers = @{ "User-Agent" = "autodeco-ia"; "Authorization" = "Bearer $env:GITHUB_TOKEN" }
+            $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/geode-sdk/geode/releases/latest" -Headers $headers
+            $ver = ([string]$rel.tag_name).TrimStart("v")
+          } catch {
+            Write-Host "Aviso: nao consegui consultar a versao do Geode: $_"
+          }
+          if ($ver) {
+            Write-Host "Ultima versao do Geode: $ver"
+            $path = "mod.json"
+            $text = [System.IO.File]::ReadAllText($path)
+            $re = [regex]'"geode"\s*:\s*"[^"]*"'
+            $text = $re.Replace($text, ('"geode": "' + $ver + '"'), 1)
+            [System.IO.File]::WriteAllText($path, $text, (New-Object System.Text.UTF8Encoding($false)))
+          } else {
+            Write-Host "Mantendo a versao que ja estava no mod.json"
+          }
+          Select-String -Path "mod.json" -Pattern '"geode"'
+
+      - name: Compilar o mod
+        uses: geode-sdk/build-geode-mod@main
+        id: build
+        with:
+          sdk: latest
+          use-lto: false
+
+      - name: Guardar o arquivo .geode pronto
+        uses: actions/upload-artifact@v4
+        with:
+          name: Deco-IA-Windows
+          path: ${{ steps.build.outputs.build-output }}
