@@ -221,7 +221,7 @@ void DecoSetupPopup::startGenerate() {
         req.header("Content-Type", "application/json");
         req.header("x-goog-api-key", key);
         req.bodyString(body);
-        req.timeout(std::chrono::seconds(180));
+        req.timeout(asp::Duration::fromSecs(180));
 
         m_busy = true;
         this->setStatus(note.empty() ? "Enviando para a Gemini... pode levar de 10 a 60 segundos." : note + " Enviando para a Gemini... (10 a 60 s)", false);
